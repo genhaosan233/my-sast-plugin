@@ -1,4 +1,4 @@
-package org.jetbrains.plugins.template.inspection;
+package com.github.genhaosan233.mysastplugin.inspection;
 
 import com.intellij.codeInspection.LocalInspectionTool;
 import com.intellij.codeInspection.ProblemsHolder;

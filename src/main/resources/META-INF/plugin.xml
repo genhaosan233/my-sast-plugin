@@ -29,7 +29,7 @@
                 groupName="SAST"
                 enabledByDefault="true"
                 level="WARNING"
-                implementationClass="org.jetbrains.plugins.template.inspection.WeakHashInspection"/>
+                implementationClass="com.github.genhaosan233.mysastplugin.inspection.WeakHashInspection"/>
         <toolWindow
                 id="SAST"
                 anchor="left"
