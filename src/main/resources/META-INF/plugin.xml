@@ -1,19 +1,39 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
-    <id>org.jetbrains.plugins.template</id>
-    <name>IntelliJ Platform Plugin Template</name>
-    <vendor>JetBrains</vendor>
+    <id>org.jetbrains.plugins.sast</id>
+    <name>My SAST Plugin</name>
+    <vendor>My SAST Plugin</vendor>
     <description><![CDATA[
-        <p><b>IntelliJ Platform Plugin Template</b> is a repository that provides a pure template to make it easier to create a new plugin project.</p>
-        <p>The main goal of this template is to speed up the setup phase of plugin development for both new and experienced developers by preconfiguring the project scaffold and CI, linking to the proper documentation pages, and keeping everything organized.</p>
+        <p><b>My SAST Plugin</b> provides Java security inspections for IntelliJ IDEA.</p>
+        <p>The current rules report potentially unsafe command execution and weak MD5 hashing.</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
 
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow factoryClass="org.jetbrains.plugins.template.toolWindow.MyToolWindowFactory" id="MyToolWindow"/>
-        <postStartupActivity implementation="org.jetbrains.plugins.template.startup.MyProjectActivity" />
+        <localInspection
+                language="JAVA"
+                shortName="SastRuntimeExec"
+                displayName="Potential command execution"
+                groupName="SAST"
+                enabledByDefault="true"
+                level="WARNING"
+                implementationClass="org.jetbrains.plugins.sast.inspection.RuntimeExecInspection"/>
+        <localInspection
+                language="JAVA"
+                shortName="SastWeakHash"
+                displayName="Use of MD5 in MessageDigest"
+                groupName="SAST"
+                enabledByDefault="true"
+                level="WARNING"
+                implementationClass="org.jetbrains.plugins.template.inspection.WeakHashInspection"/>
+        <toolWindow
+                id="SAST"
+                anchor="left"
+                icon="/icons/sast.svg"
+                factoryClass="org.jetbrains.plugins.sast.ui.SastToolWindowFactory"/>
     </extensions>
 </idea-plugin>

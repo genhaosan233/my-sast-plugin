@@ -13,5 +13,6 @@ dependencies {
     intellijPlatform {
         intellijIdea("2026.2.5")
         testFramework(TestFrameworkType.Platform)
+        bundledPlugin("com.intellij.java")
     }
 }
