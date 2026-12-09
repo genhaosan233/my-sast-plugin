@@ -10,10 +10,18 @@ import com.intellij.ui.content.Content;
 import com.intellij.ui.content.ContentFactory;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.plugins.sast.scan.JavaProjectScanner;
+import org.jetbrains.plugins.sast.scan.ScanFinding;
 import org.jspecify.annotations.NonNull;
 
 import javax.swing.*;
+import javax.swing.tree.DefaultMutableTreeNode;
 import java.awt.*;
+
+import org.jetbrains.plugins.sast.scan.ScanFinding;
+
+import javax.swing.tree.DefaultMutableTreeNode;
+import javax.swing.tree.DefaultTreeModel;
+import java.util.List;
 
 public class SastToolWindowFactory implements ToolWindowFactory {
 
@@ -23,21 +31,30 @@ public class SastToolWindowFactory implements ToolWindowFactory {
         JButton scanButton = new JButton("扫描项目");
         JLabel status = new JLabel("准备扫描");
         JavaProjectScanner scanner = new JavaProjectScanner();
+        JTree resultTree = new JTree(new DefaultMutableTreeNode("弱哈希"));
         scanButton.addActionListener(event -> {
             scanButton.setEnabled(false);
             status.setText("正在查找 Java 源文件…");
 
             new Task.Backgroundable(project, "查找 Java 源文件", true) {
-                private int fileCount;
+
+                private List<ScanFinding> findings;
 
                 @Override
                 public void run(@NotNull ProgressIndicator indicator) {
-                    fileCount = scanner.findJavaSourceFiles(project, indicator).size();
+                    findings = scanner.scanWeakHashes(project, indicator);
                 }
 
                 @Override
                 public void onSuccess() {
-                    status.setText("找到 " + fileCount + " 个 Java 源文件");
+                    status.setText("发现 " + findings.size() + " 处弱哈希用法");
+                    DefaultMutableTreeNode root = new DefaultMutableTreeNode("弱哈希");
+                    for (ScanFinding finding : findings) {
+                        root.add(new DefaultMutableTreeNode(finding));
+                    }
+
+                    resultTree.setModel(new DefaultTreeModel(root));
+                    resultTree.expandRow(0);
                 }
 
                 @Override
@@ -60,7 +77,8 @@ public class SastToolWindowFactory implements ToolWindowFactory {
         toolbar.add(scanButton);
         toolbar.add(status);
         JPanel panel = new JPanel(new BorderLayout());
-        panel.add(toolbar,BorderLayout.NORTH);
+        panel.add(toolbar, BorderLayout.NORTH);
+        panel.add(new JScrollPane(resultTree), BorderLayout.CENTER);
         var content = ContentFactory.getInstance().createContent(panel, "", false);
         toolWindow.getContentManager().addContent(content);
 
